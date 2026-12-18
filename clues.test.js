@@ -577,6 +577,21 @@ tests["a tall picture goes beside the words and a wide one under them, by what s
   });
 };
 
+// math.js is a browser script with no exports, so its split is read out of it as it stands.
+tests["a price in a clue stays a price, and maths between dollar signs stays maths"] = function () {
+  var fs = require("fs"), vm = require("vm");
+  var split = vm.runInNewContext(fs.readFileSync(__dirname + "/math.js", "utf8") + "\nMATH_SPLIT");
+  var maths = function (s) {   // Array.from: the split's array is the vm's, not this file's
+    return Array.from(s.split(split)).filter(function (b, i) { return i % 2; });
+  };
+  assert.deepStrictEqual(maths("Pens cost $2.50 and pads $1.25."), []);
+  assert.deepStrictEqual(maths("A shirt costs $5. Solve $x + 5 = 12$"), ["$x + 5 = 12$"]);
+  assert.deepStrictEqual(maths("Between $5 and $10, is $\\frac{3}{4}$ of $8$ more?"),
+    ["$\\frac{3}{4}$", "$8$"]);
+  assert.deepStrictEqual(maths("$x$ and $2^7$, or 128"), ["$x$", "$2^7$"]);
+  assert.deepStrictEqual(maths("$ x $"), []);   // the rule's cost: a space just inside is text
+};
+
 var failed = 0;
 Object.keys(tests).forEach(function (name) {
   try {

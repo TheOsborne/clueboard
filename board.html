@@ -132,8 +132,10 @@ const COUNT_MS = SLOW;
 // It is not scaled with the panel, which would squash it on the way out of the cell.
 // Matches .cluebody's transition in board.css.
 const BODY_FADE = 900;
+// The cell's value, growing with the panel, is gone before the clue starts to come in.
+const VALUE_FADE = 500;
 let shrinkTimer = null;  // non-null while a dismiss is on its way back to its cell
-let titleGhost = null;   // the copy of a title fading out over its clue, see dissolveTitle()
+let titleGhost = null;   // the copy of a title, or of a cell's value, fading out over its clue
 let ghostTimer = null;
 
 // The opening of a game: a bare board, then the values five at a time, then the categories
@@ -1204,6 +1206,25 @@ function expandFrom(panel, cat, row) {
   panel.style.transform = boxTransform(r, base);
   panel.style.opacity = "1";
 
+  // The cell's value, on the panel: it grows with it and fades out over the front of the
+  // expand. The panel used to cover it from the first frame and show nothing for 600ms. Sized
+  // so that first frame is the cell's own - the panel starts squeezed to the cell's shape, so
+  // the copy is scaled up by the height, squeezed back by the width, and unsqueezes with it.
+  const value = cell.querySelector("span");
+  if (value) {
+    const sx = r.width / base.width, sy = r.height / base.height;
+    const ghost = document.createElement("div");
+    ghost.className = "going value";
+    ghost.setAttribute("aria-hidden", "true");
+    ghost.textContent = value.textContent;
+    ghost.style.fontSize = parseFloat(getComputedStyle(value).fontSize) / sy + "px";
+    ghost.style.transform = "scaleX(" + sy / sx + ")";
+    ghost.style.animationDuration = VALUE_FADE + "ms";
+    panel.appendChild(ghost);
+    titleGhost = ghost;
+    ghostTimer = setTimeout(() => dropTitle(panel), VALUE_FADE + 20);
+  }
+
   // Reads a layout property to force the start transform into the computed style. Without it
   // the browser coalesces both transforms into one recalc, never holds the cell-sized frame,
   // and the panel simply appears full screen - which is what it did. The same one-line trick
@@ -1212,6 +1233,7 @@ function expandFrom(panel, cat, row) {
 
   panel.style.transition = "transform " + EXPAND_MS + "ms " + EASE;
   panel.style.transform = "translate(0,0) scale(1,1)";
+  if (titleGhost) { titleGhost.style.transition = panel.style.transition; titleGhost.style.transform = "none"; }
   // Timed so the text is fully there exactly as the panel stops, rather than popping in part
   // way and then being scaled the rest of the journey.
   // Nothing to wait for when the expand itself was taken away: without this the clue screen

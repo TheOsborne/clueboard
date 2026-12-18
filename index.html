@@ -152,9 +152,13 @@
        label, a short field and a button stacked at the top of an empty screen. -->
   <div class="answerbox wagerbox">
     <span class="cur" aria-hidden="true">$</span>
-    <input id="wagerBox" placeholder=" " inputmode="numeric" autocomplete="off"
-      enterkeyhint="done" maxlength="7" aria-label="Your wager">
-    <div class="hint" aria-hidden="true">Up to <span id="wagerMax"></span></div>
+    <input id="wagerBox" inputmode="numeric" autocomplete="off" enterkeyhint="done"
+      maxlength="7" aria-label="Your wager" aria-describedby="wagerMax">
+    <!-- Opposite the $, and always there: it was the box's placeholder, so it went on the first
+         digit, the moment the student was deciding. In the box rather than a line of its own,
+         because the card moves between this screen and the buzzer's with the same band around
+         it, and because an iPad's keyboard covers whatever is under the box. -->
+    <span class="max" id="wagerMax" aria-hidden="true"></span>
   </div>
 
   <p id="wagerErr" class="err"></p>
@@ -311,6 +315,15 @@ $("#lock").addEventListener("click", lockIn);
 $("#answer").addEventListener("keydown", (e) => { if (e.key === "Enter") lockIn(); });
 $("#wagerBtn").addEventListener("click", sendWager);
 $("#wagerBox").addEventListener("keydown", (e) => { if (e.key === "Enter") sendWager(); });
+// A wager is digits, so anything else typed is dropped, as the room code does: numeric is
+// only a hint, and a Chromebook types anything. Typing only - a paste goes in as it is, for
+// sendWager to take ("$1,500") or refuse with its reason: stripped, "$1,500.00" would lock in
+// as $150,000.
+$("#wagerBox").addEventListener("input", (e) => {
+  if (e.inputType !== "insertText") return;
+  const clean = e.target.value.replace(/\D/g, "");
+  if (clean !== e.target.value) e.target.value = clean;
+});
 
 // .info/connected is answered by the client itself, so the rules do not gate it. Without
 // this a stuck write just sits on "Sending..." with no reason given.
@@ -538,7 +551,7 @@ function renderWager(clue) {
 
   $("#wagerTitle").textContent = clue.final ? "Final Clue" : "Daily Double";
   $("#wagerCat").textContent = clue.category || "";
-  $("#wagerMax").textContent = money(cap);
+  $("#wagerMax").textContent = "Max " + money(cap);
 
   const box = $("#wagerBox");
   const btn = $("#wagerBtn");
@@ -848,9 +861,14 @@ function renderPlay() {
   if (locked && game.clue && team && team.answer) box.value = team.answer;
 
   // Grey like any dead bar, not red: red only ever takes something away, and nothing has been.
-  btn.textContent = sending === "answer" ? "Sending..."
+  // And blank while it cannot be pressed: "Lock Answer" on it between clues reads as something
+  // to do. After a press it says so, because that is the team's own act confirmed. The name
+  // stays for a screen reader either way.
+  const label = sending === "answer" ? "Sending..."
     : locked ? (typing ? "Locked in" : "Buzzed in")
     : (typing ? "Lock Answer" : "Buzz In");
+  btn.textContent = live || locked ? label : "";
+  btn.setAttribute("aria-label", label);
 }
 
 // Firebase applies a write locally and fires listeners before the server has seen it, so a

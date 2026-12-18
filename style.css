@@ -799,9 +799,18 @@ body.editing .rm { display: table-cell; }
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
-/* The gap is doing a space's job: .hint is a flex row here, and a flex row drops the
-   whitespace between "Up to" and the amount, which ran them together. */
-.wagerbox .hint { padding-left: calc(1.5em + 3px); gap: 0.3em; }
+/* The most the team can wager, across the box from the $: smaller than the wager, so it never
+   reads as one already typed. The shorter side of the screen, as the card's box goes by. */
+.wagerbox .max {
+  position: absolute;
+  right: 0.8em;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: clamp(14px, min(3.6vw, 3.6dvh), 22px);
+  font-weight: 700;
+  color: var(--muted);
+  pointer-events: none;
+}
 
 /* The category is all a student gets before wagering - the clue is on the board, and they
    have to commit without it. */

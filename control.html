@@ -1100,6 +1100,12 @@ function renderGrid() {
       cell.style.gridColumn = c + 1;
       cell.style.gridRow = r + 2;
       cell.textContent = value ? money(value) : "";
+      // The host sees where the Daily Doubles are. Here only: the board, and the board in Run
+      // from the board, are the class's screen too.
+      if (!spent && clueAt(clueSet, round, c, r).dd) {
+        cell.appendChild(document.createElement("span")).textContent = "DD";
+        cell.setAttribute("aria-label", money(value) + ", Daily Double");
+      }
       cell.disabled = !!spent;
       if (!spent) cell.addEventListener("click", () => moves.select(c, r));
       wrap.appendChild(cell);

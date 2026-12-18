@@ -29,9 +29,11 @@ the clue, then the teacher reveals the teams one at a time by tapping each answe
 that wrote nothing still reveals, as "No answer" - the reveal is yours to make, so it has to
 do something visible whatever that team typed.
 
-**A wager is a whole number of dollars, and no more than the team has.** `$1,200` and ` 500 `
-are the same wager; letters, a decimal point, a minus sign and anything over the cap are all
-refused outright with a reason. Nothing is quietly corrected: "five hundred" used to lock in
+**A wager is a whole number of dollars, and no more than the team has.** The box takes digits
+only - a letter, a decimal point or a minus sign does nothing when typed - and shows the cap
+across from its `$` the whole time. A paste goes in as it is: `$1,200` and ` 500 ` are the
+same wager, and anything else, like anything over the cap, is refused outright with a reason.
+Nothing is quietly corrected: "five hundred" used to lock in
 as `$0` and `900` used to lock in as `600`, both without a word, at the one moment of the
 game that is entirely about the number.
 
@@ -93,8 +95,8 @@ opening is three beats of it end to end, none of them overlapping: the welcome c
 out as the bare board dissolves in underneath it, then the values fill it five at a time - the sweep ticks five times to the beat, each
 value fading over a third of one - then the title card rises. The card is held off in CSS
 rather than fired by a timer, so it is on the same clock as the values and cannot drift from
-them. A clue expands out of its own cell, a
-Daily Double arrives with weight, and a score counts up with the podium flashing which way it
+them. A clue expands out of its own cell, its value growing with it and fading before the
+words come in; a Daily Double arrives with weight, and a score counts up with the podium flashing which way it
 went. When a Daily Double's title, or the final's category, gives way to its clue, the one
 dissolves into the other over the beat - it was a cut, the last hard edit on the board. A
 student's device moves only with its clue card, on the same beat and the same easing, and
@@ -203,7 +205,7 @@ the name field is genuinely empty until the team types one, so there is nothing 
 
 **The buzzer never leaves a student's screen.** It is the one screen a phone sits on for a
 whole lesson, so between clues it stays exactly where it is and goes dead - empty box, grey
-button - rather than being replaced by "Waiting for the next clue...", which is a sentence a
+bar with no words on it - rather than being replaced by "Waiting for the next clue...", which is a sentence a
 student reads once and then stares at for forty minutes. A control that is always in the same
 place and lights up when it works is less to learn than a screen that keeps changing. Three
 things take it off screen, and each is something to do rather than something to read: the
@@ -299,9 +301,11 @@ column the teams' submissions are in, so marking is one glance down a column.
 
 **One screen runs a whole game.** `Run from the board`, beside `Open projector`, turns the
 tab you are in into the board: click a cell to open a clue, mark a team on its own podium, and
-everything else is in a bar that comes up when the mouse moves and goes a few seconds later,
-the way a video player's does. For all but a handful of seconds in a lesson there is nothing
-on screen but the show.
+everything else is in a bar across the top, in a strip of its own so it never covers a
+category or a clue. It comes up when the mouse moves and goes a few seconds later, the way a
+video player's does, so for all but a handful of seconds in a lesson there is nothing on
+screen but the show. With no mouse - an iPad - it stays up: only a tap could wake it, and
+that tap would be lost.
 
 The two buttons are the two answers to the same question. **Two screens**: `Open projector`
 puts the board in its own window, you drag it across, and you keep the dashboard in front of
@@ -373,6 +377,8 @@ is no place for a paragraph of instructions:
 - `Themes` in the cog repaint the board, the dashboard and the student devices: five made
   themes, or a `Custom theme` from two colors, the board and the accent. Remembered between
   games.
+- A Daily Double is marked `DD` on the dashboard's grid, and nowhere else: the board, and the
+  board in `Run from the board`, are the class's screen too.
 - On the final clue, tap a team's answer to put it on the board.
 - While wagers are coming in, the teams column says who is in, never how much. An amount
   there is a number you can read and do nothing with - it cannot go on the board until the
@@ -469,7 +475,9 @@ screen. About twelve commands cover the year: `\frac`, `^`, `_`, `\sqrt`, `\time
 `\pm`, `\le`, `\ge`, `\ne`, `\pi`, `\angle`. Category names stay plain text on purpose, so
 the player screen needs no KaTeX unless the clue card is on. **Put algebra inside `$...$`, even
 when it needs no layout:** a clue's words go up in capitals and only maths keeps its own case,
-so `Rewrite 2y = 6x + 10` written plainly reads `2Y = 6X + 10` on the board.
+so `Rewrite 2y = 6x + 10` written plainly reads `2Y = 6X + 10` on the board. **No space just
+inside the dollar signs**, and no digit straight after the closing one: that is what keeps a
+price a price, so `Pens cost $2.50 and pads $1.25` is two prices, and `$ x $` is plain text.
 
 To load a set, open a file on `control.html`: the .xlsx the designer saved, a filled-in
 template, or a `.csv` or `.tsv` from any spreadsheet. **The screen opens with no set, every

@@ -171,6 +171,9 @@ body.board {
   letter-spacing: 0.06em;
   color: var(--value-gold);
 }
+/* Run from the board: the bar's strip comes out of the stage, so the code goes by the height
+   there as well as the width. By the width alone it ran the card into the podiums. */
+.board.hosting .wcode { font-size: clamp(90px, min(24vw, 30vh), 340px); }
 .board .wjoin { margin: 0; font-size: clamp(20px, 3vw, 44px); color: #fff; }
 .board .wjoin span { color: var(--value-gold); }
 .board .wteams {
@@ -278,6 +281,15 @@ body.board {
 }
 .board #cluePanel.dissolving .cluetext,
 .board #cluePanel.dissolving .cluemedia { animation: boardFade var(--slow) linear both; }
+/* The cell's value, the same way, as the panel grows out of its cell (expandFrom()): in the
+   cell's type, with its size and its fade set there. */
+.board #cluePanel > .going.value {
+  --edge: 0.045em;
+  --edge-stroke: 0.022em;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--value-gold);
+}
 /* --clue-fit scales the clue, its picture, its answer and the gaps between them together, from
    1 down: fitClue() in board.html sets it on the panel so a long clue with a picture fits the
    stage, which is shorter since the podiums grew. It ran off the top of the screen and over
@@ -723,7 +735,7 @@ body.board {
   margin: 0 0 1.2em;
   padding-left: 1.2em;
   max-width: 80ch;
-  color: #a3161c;
+  color: #ff6a6a;   /* the dark page's red, as on a negative score: #a3161c was 2.5:1 on it */
   font-size: clamp(13px, 1.4vw, 16px);
   line-height: 1.5;
 }
@@ -913,12 +925,29 @@ body.board {
   overflow: hidden;
 }
 .control .ctlcell {
+  position: relative;
   padding: 0.75em 0.2em;
   font-size: clamp(13px, 1.4vw, 20px);
   font-weight: 700;
   color: var(--value-gold);
   background: var(--board-blue);
   border-radius: 0;
+}
+/* A Daily Double: the designer's badge, hung from the cell's corner. In the cell's em, so it
+   ends above the value's ink at every size - a phone's cells are 56 by 35, and a badge set in
+   from the corner sat on the $. */
+.control .ctlcell span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 0.1em 0.35em;
+  border-radius: 0 0 4px 0;
+  font-size: 0.6em;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  line-height: 1.2;
+  color: var(--gap-ink);
+  background: var(--value-gold);
 }
 .control .ctlcell:hover:not(:disabled) { background: var(--board-blue-lit); }
 .control .ctlcell.spent { background: var(--spent); color: transparent; }
@@ -1184,14 +1213,16 @@ body.board {
 
 /* A score changing is the result of the clue, so it gets the beat. The fill is an inset
    shadow because the podium's own background and its border are already spoken for by
-   .buzzed and .picking, and a keyframe on either would fight them. */
+   .buzzed and .picking, and a keyframe on either would fight them. Its spread is the screen's
+   longer side: 99px filled only a band in from each edge, and a big podium kept an unlit
+   rectangle behind its name and score. */
 @keyframes flashUp {
-  from { box-shadow: inset 0 0 0 99px rgba(52, 188, 104, 0.55); }
-  to   { box-shadow: inset 0 0 0 99px rgba(52, 188, 104, 0); }
+  from { box-shadow: inset 0 0 0 100vmax rgba(52, 188, 104, 0.55); }
+  to   { box-shadow: inset 0 0 0 100vmax rgba(52, 188, 104, 0); }
 }
 @keyframes flashDown {
-  from { box-shadow: inset 0 0 0 99px rgba(226, 72, 82, 0.55); }
-  to   { box-shadow: inset 0 0 0 99px rgba(226, 72, 82, 0); }
+  from { box-shadow: inset 0 0 0 100vmax rgba(226, 72, 82, 0.55); }
+  to   { box-shadow: inset 0 0 0 100vmax rgba(226, 72, 82, 0); }
 }
 @keyframes scorePop {
   0%   { transform: scale(1); }
@@ -1360,17 +1391,20 @@ body.board {
   background: var(--board-blue-lit);
 }
 
+/* A strip of its own at the top of the page, above the stage, rather than over the board: up
+   most of the time a teacher is working, it hid two thirds of the category row at 1280x720 and
+   a long clue's first line. The stage, and the clue fitted to it, get what is left. The strip
+   stays when the bar goes, so nothing moves, and it is one line so it costs as little as it
+   can. */
 .board #hostbar {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
+  order: -1;
+  flex: none;
   z-index: 30;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 0.5em 1.2em;
-  padding: 0.7em 1.1em;
+  gap: 1.2em;
+  padding: 0.4em 1.1em;
+  white-space: nowrap;
   background: rgba(4, 5, 28, 0.93);
   border-bottom: 2px solid var(--line);
   opacity: 0;
@@ -1383,6 +1417,11 @@ body.board {
   opacity: 1;
   transform: none;
   pointer-events: auto;
+}
+/* With no mouse, as on an iPad running the board, it stays up: only a tap could wake it, and
+   that tap would be lost, so every Reveal and Back to grid took two. */
+@media (hover: none) {
+  .board #hostbar { opacity: 1; transform: none; pointer-events: auto; }
 }
 /* This is a working surface, not the show: the board's font, its black edge and its stroke
    all come off, or a control strip is set in Anton with a shadow behind every letter. */
@@ -1402,10 +1441,13 @@ body.board {
 }
 .board .herr { margin: 0; font-size: clamp(12px, 1.2vw, 16px); color: var(--red); }
 .board .herr:empty { display: none; }
+/* The bar is one line, so a long title, category or error is cut short rather than pushing a
+   button off the screen. */
+.board .hstate,
+.board .herr { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .board .hacts {
   margin-left: auto;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: 0.5em;
 }

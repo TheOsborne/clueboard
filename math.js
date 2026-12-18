@@ -12,17 +12,21 @@
 //
 // Only ever called on text from the teacher's own spreadsheet. Student-typed text goes
 // through textContent and nothing else, here as in the buzzer.
-const MATH_SPLIT = /(\$[^$]*\$)/;
-function isMath(bit) {
-  return bit.length > 2 && bit[0] === "$" && bit[bit.length - 1] === "$";
-}
+//
+// Which dollar signs are maths is pandoc's rule: no space just inside them, and no digit just
+// after the closing one. Any two used to pair, so "Pens cost $2.50 and pads $1.25." set
+// "2.50 and pads " as italic maths, and a price before an equation swallowed the equation.
+// The cost is that `$ x $` is plain text. Only the split's captured pieces are maths - the odd
+// ones - because a plain piece can start and end with a dollar too ("$ x $"). No lookbehind,
+// which an older iPad's Safari cannot parse.
+const MATH_SPLIT = /(\$[^\s$](?:[^$]*[^\s$])?\$(?!\d))/;
 
 function mathText(el, text) {
   el.textContent = "";
-  String(text == null ? "" : text).split(MATH_SPLIT).forEach(function (bit) {
+  String(text == null ? "" : text).split(MATH_SPLIT).forEach(function (bit, i) {
     if (!bit) return;
     const span = document.createElement("span");
-    if (window.katex && isMath(bit)) {
+    if (window.katex && i % 2) {
       // throwOnError: false so a typo in a clue shows as red text rather than blowing up the
       // projector in front of the class.
       katex.render(bit.slice(1, -1), span, { throwOnError: false, displayMode: false });
@@ -40,7 +44,9 @@ function mathText(el, text) {
 // class on it at all. Same KaTeX, same split, one different option.
 function mathErrors(text) {
   if (!window.katex) return [];
-  return String(text == null ? "" : text).split(MATH_SPLIT).filter(isMath).map(function (bit) {
+  return String(text == null ? "" : text).split(MATH_SPLIT).filter(function (bit, i) {
+    return i % 2;
+  }).map(function (bit) {
     try { katex.renderToString(bit.slice(1, -1), { throwOnError: true }); return null; }
     catch (e) { return e.message; }
   }).filter(Boolean);
