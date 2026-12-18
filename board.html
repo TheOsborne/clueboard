@@ -164,6 +164,7 @@ let gridSig = "";        // rebuild the grid only when its shape actually change
 // a window resized, or the podiums arriving with the first team and the grid growing shorter.
 let catsFitFor = "";
 let podiumsFitAt = "";
+let clueFitFor = "";     // what the clue panel was last fitted to - see fitClueIfChanged()
 let introSig = "";       // which grid has already had its intro, so a resize does not replay it
 let podiumSig = "";      // rebuild the podiums only when the teams change, never mid-tick
 let resultsSig = "";     // the scores the results screen is currently showing
@@ -252,6 +253,7 @@ function render() {
   renderPodiums();
   renderClue(clue);
   renderThink();
+  fitClueIfChanged();      // after the podiums and the timer, which both take room from it
   renderResults();
   // Last, because it reads what everything above has just settled.
   setHosting(hostHere && !!clueSet && !!code);
@@ -887,6 +889,72 @@ function renderClue(clue) {
   if (fresh || panel.hidden) expandFrom(panel, clue.cat, clue.row);
 }
 
+// The clue, its picture and the gaps between them, at the board's own CSS sizes and stepped
+// down together - a twentieth at a time, --clue-fit in board.css - until the whole column fits
+// the panel. The stage is shorter since the podiums grew, and a long clue with a picture ran
+// off the top of the screen and over the podiums in a real lesson. An answer's line is held
+// free under the clue as it is fitted, as index.html's card holds one, so the reveal moves the
+// clue and never resizes it; a final clue holds the timer's room the same way. Not below two
+// fifths of the full size: past that a clue is too long for a board, whatever is done to it.
+function fitClue() {
+  const panel = $("#cluePanel"), text = $("#clueText");
+  panel.style.setProperty("--clue-fit", "1");
+  if (panel.hidden || text.hidden) return;        // a splash, or nothing up: nothing to fit
+  const room = panelRoom(panel);
+  if (!room) return;
+  const body = panel.querySelector(".cluebody"), ans = $("#clueAnswer"), think = $("#think");
+  const num = $("#thinkNum"), numWas = num.textContent;
+  const holdAnswer = ans.hidden, holdThink = !!(game.clue && game.clue.final) && think.hidden;
+  if (holdAnswer) { ans.textContent = "X"; ans.style.visibility = "hidden"; ans.hidden = false; }
+  // Already up - a board opened mid-reveal, or resized - so fitted with it, at its own size.
+  else ans.style.fontSize = "";
+  // The timer's room is its bar and its seconds, which are written a frame after it appears.
+  if (holdThink) { think.style.visibility = "hidden"; think.hidden = false; }
+  if (!think.hidden && !numWas) num.textContent = "00";
+  for (let k = 19; k >= 8 && (body.offsetHeight > room.h + 1 || body.scrollWidth > room.w + 1); k--) {
+    panel.style.setProperty("--clue-fit", String(k / 20));
+  }
+  if (holdAnswer) { ans.hidden = true; ans.textContent = ""; ans.style.visibility = ""; }
+  num.textContent = numWas;
+  if (holdThink) { think.hidden = true; think.style.visibility = ""; }
+  if (!holdAnswer) fitAnswerUnder(ans);
+}
+
+// Fitted again only when what is in the panel or the panel's size has changed: every snapshot
+// comes through here, a buzz from across the room included. Not on the answer going up, which
+// fitAnswerUnder() handles, so the reveal never changes the clue's size; and once more when a
+// face the clue needed has loaded, since that changes its size without changing anything else.
+function fitClueIfChanged() {
+  const panel = $("#cluePanel"), media = $("#clueMedia"), img = media.querySelector("img");
+  const fitFor = panel.hidden ? "" : [shownKey, $("#clueText").hidden, $("#clueText").textContent,
+    media.hidden ? "" : img ? img.naturalWidth + "x" + img.naturalHeight : "video",
+    panel.clientWidth + "x" + panel.clientHeight].join("|");
+  if (fitFor === clueFitFor) return;
+  clueFitFor = fitFor;
+  fitClue();
+  if (document.fonts && document.fonts.status === "loading") document.fonts.ready.then(fitClue);
+}
+
+// The answer, into whatever room the clue left it, starting at its own size: one line was held
+// for it, and a longer answer steps down rather than pushing the column off the screen.
+function fitAnswerUnder(ansEl) {
+  const panel = $("#cluePanel"), body = panel.querySelector(".cluebody"), room = panelRoom(panel);
+  if (!room) return;
+  const top = parseFloat(getComputedStyle(ansEl).fontSize);
+  for (let k = 19; k >= 8 && (body.offsetHeight > room.h + 1 || body.scrollWidth > room.w + 1); k--) {
+    ansEl.style.fontSize = top * k / 20 + "px";
+  }
+}
+
+// The panel's content box, in its own pixels: the expand's scale is a transform, which layout
+// does not see. Null while it has no size.
+function panelRoom(panel) {
+  const cs = getComputedStyle(panel);
+  const w = panel.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const h = panel.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  return w > 0 && h > 0 ? { w: w, h: h } : null;
+}
+
 // A copy of the title stays on top and fades out over the board's beat while the clue fades in
 // underneath - it used to be a cut, the one hard edit left in a Daily Double. A copy, because
 // the real one is rewritten on every snapshot; on the panel rather than in its column, so the
@@ -939,7 +1007,10 @@ function showMedia(m) {
   if (m.kind === "picture") {
     const img = document.createElement("img");
     img.alt = "";
-    img.addEventListener("error", () => { box.hidden = true; });
+    // Measured once it has a size: until then the clue was fitted without it. A missing one
+    // gives its room back.
+    img.addEventListener("load", fitClueIfChanged);
+    img.addEventListener("error", () => { box.hidden = true; fitClueIfChanged(); });
     box.appendChild(img);
     if (!m.id) { img.src = m.url; return; }
     loadPictures([m.id]).then(() => {
@@ -1000,6 +1071,7 @@ function openAnswer(ansEl, text) {
   ansEl.style.transition = "none";
   ansEl.style.opacity = "0";
   ansEl.hidden = false;
+  fitAnswerUnder(ansEl);   // before the "after" is measured, so the clue only moves
 
   const shifts = moving.map((el, i) => (before[i] - el.getBoundingClientRect().top) / scale);
   moving.forEach((el, i) => {

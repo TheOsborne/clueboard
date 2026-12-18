@@ -278,18 +278,22 @@ body.board {
 }
 .board #cluePanel.dissolving .cluetext,
 .board #cluePanel.dissolving .cluemedia { animation: boardFade var(--slow) linear both; }
+/* --clue-fit scales the clue, its picture, its answer and the gaps between them together, from
+   1 down: fitClue() in board.html sets it on the panel so a long clue with a picture fits the
+   stage, which is shorter since the podiums grew. It ran off the top of the screen and over
+   the podiums in a real lesson, at these sizes and no others. */
 .board .cluebody {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3vh;
+  gap: calc(3vh * var(--clue-fit, 1));
   max-width: 100%;
 }
 .board .cluetext {
   /* Balances the lines instead of stranding the last short word on its own. */
   text-wrap: balance;
-  font-size: clamp(26px, 4.6vw, 86px);
+  font-size: calc(clamp(26px, 4.6vw, 86px) * var(--clue-fit, 1));
   font-weight: 700;
   line-height: 1.18;
   text-align: center;
@@ -298,7 +302,7 @@ body.board {
 .board .cluemedia img {
   display: block;
   max-width: min(60vw, 100%);
-  max-height: 38vh;
+  max-height: calc(38vh * var(--clue-fit, 1));
   object-fit: contain;
   background: #fff;
   border-radius: 6px;
@@ -307,7 +311,7 @@ body.board {
 .board .cluemedia iframe,
 .board .cluemedia video {
   display: block;
-  width: min(60vw, calc(38vh * 16 / 9));
+  width: min(60vw, calc(38vh * var(--clue-fit, 1) * 16 / 9));
   aspect-ratio: 16 / 9;
   border: 0;
   border-radius: 6px;
@@ -320,7 +324,7 @@ body.board {
   /* A set width, so the rule is the same line under "12" as under a sentence. Hugging the
      text made a two-character answer look like a mistake. */
   min-width: min(40vw, 100%);
-  font-size: clamp(22px, 3.6vw, 64px);
+  font-size: calc(clamp(22px, 3.6vw, 64px) * var(--clue-fit, 1));
   font-weight: 700;
   color: var(--clue-white);
   border-top: 4px solid rgba(255, 255, 255, 0.35);

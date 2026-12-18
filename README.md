@@ -122,6 +122,15 @@ a long one shrinks to fit its cell instead of losing its ends.
 answer and its rule fade in underneath, both over the same span, so they are fully there
 exactly as the clue comes to rest.
 
+**A clue always fits its screen.** It starts at the board's full size - 86px words, a picture
+up to 38% of the screen's height - and when a long clue with a picture would not fit the room
+the podiums leave, the words, the picture and the gaps step down together until the whole
+column does. In a real lesson a clue with a diagram ran off the top of the screen and its
+picture over the podiums. An answer's line is held free while it is fitted, so the reveal only
+moves the clue and never resizes it; a final clue holds the timer's room the same way, and a
+long answer is set smaller to fit what is left. Every clue in a full two-round set checked at
+1920x1080 (60px at the smallest) and 1280x720 (41px) fits with its answer up.
+
 **A clue screen is the words and nothing else**, as on the show: no value, no category, no
 room code, and the answer in white with the clue when you reveal it. Every word on the board
 carries the show's hard black edge - a thin stroke and a sharp shadow thrown down and right
